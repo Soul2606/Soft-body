@@ -1,47 +1,66 @@
 import { Vector2D } from "./vector2d.js";
 
-export class Line {
-
-	static from(l:Line) {
-		return new Line(Vector2D.from(l.a), Vector2D.from(l.b))
-	}
-
+export type Line = {
 	a:Vector2D
 	b:Vector2D
-	constructor(start:Vector2D, end:Vector2D) {
-		this.a = Vector2D.from(start)
-		this.b = Vector2D.from(end)
-	}
+}
 
-	get length() : number {
-		return this.a.distanceTo(this.b)
-	}
-	
-	set length(v: number) {
-		const center = this.midpoint()
-		const dir = this.toVec()
+export const Line = {
+	n,
+	from,
+	length,
+	midpoint,
+	toVec,
+	traceOnPoint,
+	orient,
+}
 
-		const half = v / 2
-
-		this.a = Vector2D.from(center).subtract(dir.scale(half))
-		this.b = Vector2D.from(center).add(dir.scale(half))
+function n(a:Vector2D, b:Vector2D):Line {
+	return {
+		a:Vector2D.from(a), 
+		b:Vector2D.from(b),
 	}
+}
 
-	midpoint() {
-		return Vector2D.from(this.a).add(this.b).divide(2)
+function from(l:Line) {
+	return {
+		a:Vector2D.from(l.a), 
+		b:Vector2D.from(l.b),
 	}
+}
 
-	toVec() {
-		return Vector2D.from(this.b).subtract(this.a).normalize()
-	}
+function length(l:Line):number
+function length(l:Line, v:number):Line
 
-	traceOnPoint(p:Vector2D) {
-		const epsilon = 0.0001
-		return Math.abs(this.orient(p)) < epsilon
+function length(l:Line, v?:number) {
+	if (v===undefined) {
+		return Vector2D.distanceTo(l.a, l.b)
 	}
+	const center = midpoint(l)
+	const dir = toVec(l)
 
-	/**Read orient on Vector2d to lear more. */
-	orient(p:Vector2D) {
-		return p.orient(this.a, this.b)
-	}
+	const half = v / 2
+
+	return {
+		a: Vector2D.sub(center, Vector2D.scale(dir, half)),
+		b: Vector2D.add(center, Vector2D.scale(dir, half)),
+	} satisfies Line
+}
+
+function midpoint(l:Line) {
+	return Vector2D.scale(Vector2D.add(l.a, l.b), 0.5)
+}
+
+function toVec(l:Line) {
+	return Vector2D.normalized(Vector2D.sub(l.b, l.a))
+}
+
+function traceOnPoint(l:Line, p:Vector2D) {
+	const epsilon = 0.0001
+	return Math.abs(orient(l, p)) < epsilon
+}
+
+/**Read orient on Vector2d to lear more. */
+function orient(l:Line, p:Vector2D) {
+	return Vector2D.orient(p, l.a, l.b)
 }

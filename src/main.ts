@@ -126,7 +126,7 @@ Sim.canvas.addEventListener("mousemove", e => {
 		const mPos = Sim.mousePosition
 		infoList.innerHTML = ""
 		for (const [id, node] of Sim.getNodes()) {
-			if (node.pos.distanceTo(mPos) > 10) continue
+			if (Vector2D.distanceTo(node.pos, mPos) > 10) continue
 			infoList.innerHTML += `<li>${id}</li>`
 		}
 	}
@@ -168,7 +168,7 @@ function validConnections() {
 	const results:[number, Node][] = []
 	const mPos = Sim.mousePosition
 	for (const node of Sim.getNodes()) {
-		if (node[1].pos.distanceTo(mPos) < 100) {
+		if (Vector2D.distanceTo(node[1].pos, mPos) < 100) {
 			results.push(node)
 		}
 	}

@@ -16,9 +16,9 @@ if (!ctx)throw new Error("error");
 
 export const nodes = new Map<number, Node>()
 export const struts = new Set<Spring>()
-export const cameraPos = new Vector2D(0,0)
+export const cameraPos = Vector2D.n(0,0)
 
-const mousePos:Vector2D = new Vector2D(0,0)
+const mousePos:Vector2D = Vector2D.n(0,0)
 const floor = 600
 export const drawQueue = {
 	persist: new Set<DrawFnc>(),
@@ -114,14 +114,14 @@ function simulatePhysics(
 		const node = nodes.get(mouseAttached)
 		if (!node) return
 
-		const mockNode = {pos: Vector2D.from(mousePosition), vel: new Vector2D(0,0)}
+		const mockNode = {pos: Vector2D.from(mousePosition), vel: Vector2D.n(0,0)}
 
 		simSpring(node, mockNode, 0, 100, 1, dt)
 	}
 
 	for (const node of nodes.values()) {
 		node.vel.y += options.gravity * dt;
-		node.vel.scale(1 - options.drag * dt)
+		Vector2D.scale(node.vel, 1 - options.drag * dt)
 
 		node.pos.x += node.vel.x * dt;
 		node.pos.y = Math.min(node.pos.y + node.vel.y * dt, options.floor);

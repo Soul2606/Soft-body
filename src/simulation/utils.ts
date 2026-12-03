@@ -91,7 +91,7 @@ export function simStruts(
 
 	// init forces
 	for (const [id] of nodes) {
-		forces.set(id, new Vector2D(0, 0));
+		forces.set(id, Vector2D.n());
 	}
 
 	// spring forces

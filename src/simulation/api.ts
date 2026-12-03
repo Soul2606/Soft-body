@@ -13,7 +13,7 @@ export const mousePosition = sim.mousePosition
 
 
 let nextId = 0
-export function makeNode(position:Vector2D, velocity:Vector2D = new Vector2D(0,0)) {
+export function makeNode(position:Vector2D, velocity:Vector2D = Vector2D.n(0,0)) {
 	nextId++
 	while (nodes.has(nextId)) {
 		nextId++
@@ -35,7 +35,7 @@ export function connect(idA: number, idB: number, length?: number, dampening = 2
 	const nodeA = nodes.get(idA);
 	const nodeB = nodes.get(idB);
 	if (!nodeA || !nodeB) return false;
-	const len = length === undefined ? nodeA.pos.distanceTo(nodeB.pos) : length;
+	const len = length === undefined ? Vector2D.distanceTo(nodeA.pos, nodeB.pos) : length;
 
 	const spring: Spring = {
 		connection: { a: idA, b: idB },
@@ -119,7 +119,7 @@ export function moveTo(target: Vector2D, nodeId: number) {
 		const node = nodes.get(isA ? spring.connection.b : spring.connection.a);
 		if (!node) continue;
 		const oldPos = Vector2D.from(node.pos);
-		spring.length = target.distanceTo(oldPos);
+		spring.length = Vector2D.distanceTo(target, oldPos);
 	}
 
 	node.pos = Vector2D.from(target);
@@ -169,8 +169,8 @@ export async function load(url: string) {
 
 	for (const node of nodes) {
 		const {id} = makeNode(
-			new Vector2D(node.pos.x, node.pos.y),
-			new Vector2D(node.vel.x, node.vel.y)
+			Vector2D.n(node.pos.x, node.pos.y),
+			Vector2D.n(node.vel.x, node.vel.y)
 		)
 		idMap.set(node.id, id)
 	}
@@ -217,13 +217,13 @@ export function closestNode(
 	let nodes = sim.nodes.entries().toArray()
 	const mPos = sim.mousePosition
 
-	nodes = nodes.filter(([key, val]) => val.pos.distanceTo(mPos) < maxDistance
+	nodes = nodes.filter(([key, val]) => Vector2D.distanceTo(val.pos, mPos) < maxDistance
 	)
 
 	let distance = Infinity
 	let node: [number, Node] | undefined
 	for (const [id, val] of nodes) {
-		const dist = val.pos.distanceTo(mPos)
+		const dist = Vector2D.distanceTo(val.pos, mPos)
 		if (distance > dist) {
 			distance = dist
 			node = [id, val]

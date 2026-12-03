@@ -8,7 +8,7 @@ type Triangle = {
 	c:number
 }
 
-const triangles:Triangle[] = []
+let triangles:Triangle[] = []
 
 
 export function add(node0:number, node1:number, node2:number, nodes:Map<number, Node>) {
@@ -16,11 +16,13 @@ export function add(node0:number, node1:number, node2:number, nodes:Map<number, 
 }
 
 export function correct(nodes:Map<number, Node>) {
+	const valid:Triangle[] = []
 	for (const triangle of triangles) {
 		const n0 = nodes.get(triangle.a)
 		const n1 = nodes.get(triangle.b)
 		const n2 = nodes.get(triangle.c)
-		if (!n0 || !n1 || !n2) throw new Error("error");
+		if (!n0 || !n1 || !n2) continue
+		valid.push(triangle)
 		
 		if (
 			isClockwise(n0, n1, n2)
@@ -29,20 +31,20 @@ export function correct(nodes:Map<number, Node>) {
 		}
 	
 		const l0 = {
-			line:new Line(n0.pos, n1.pos),
+			line:Line.n(n0.pos, n1.pos),
 			node:n2
 		}
 		const l1 = {
-			line:new Line(n1.pos, n2.pos),
+			line:Line.n(n1.pos, n2.pos),
 			node:n0
 		}
 		const l2 = {
-			line:new Line(n2.pos, n0.pos),
+			line:Line.n(n2.pos, n0.pos),
 			node:n1
 		}
 	
 		const group = [l0, l1, l2].sort((a,b) => 
-			a.line.length - b.line.length
+			Line.length(a.line) - Line.length(b.line)
 		)
 
 		const short = group[2]!
@@ -55,21 +57,23 @@ export function correct(nodes:Map<number, Node>) {
 		)
 
 		const av = group.reduce((prev, l) => 
-			prev.add(l.node.vel)
-		, new Vector2D())
+			Vector2D.add(prev, l.node.vel)
+		, Vector2D.n())
 
 		for (const node of group) {
-			node.node.vel.add(av).divide(4)
+			Vector2D.scale(Vector2D.add(node.node.vel, av), 1/4)
 		}
 	}
+
+	triangles = valid
 }
 
 
 
 
 function isClockwise(node0:Node, node1:Node, node2:Node) {
-	const l = new Line(node0.pos, node1.pos);
-	return l.orient(node2.pos) < 0
+	const l = Line.n(node0.pos, node1.pos);
+	return Line.orient(l, node2.pos) < 0
 }
 
 
@@ -113,7 +117,7 @@ function reflectPoint(
 	const x = a.x + t * dx
 	const y = a.y + t * dy
 
-	return new Vector2D(
+	return Vector2D.n(
 		2 * x - p.x,
 		2 * y - p.y
 	)
