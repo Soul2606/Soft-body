@@ -130,6 +130,15 @@ Sim.canvas.addEventListener("mousemove", e => {
 			if (Vector2D.distanceTo(node.pos, mPos) > 10) continue
 			infoList.innerHTML += `<li>${id}</li>`
 		}
+
+		for (const strut of Sim.getStruts()) {
+			const a = Sim.getNodes().get(strut.connection.a)
+			const b = Sim.getNodes().get(strut.connection.b)
+			if (a === undefined || b === undefined) continue
+			if (distanceToLine(mPos, Line.n(a.pos, b.pos)) < 10) {
+				infoList.innerHTML += `<li>${strut.connection.a}|${strut.connection.b}</li>`
+			}
+		}
 	}
 
 
