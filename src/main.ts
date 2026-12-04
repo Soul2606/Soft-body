@@ -2,7 +2,8 @@ import { Line } from "./lib/math/line.js";
 import { Vector2D } from "./lib/math/vector2d.js";
 import * as Sim from "./simulation/api.js"
 import type { Node } from "./simulation/types.js"
-import { distanceToLine, GET as get } from "./simulation/utils.js"
+import { distanceToLine } from "./simulation/utils.js"
+import { get } from "./lib/dom/util.js";
 
 
 const infoList = get<HTMLUListElement>("info")

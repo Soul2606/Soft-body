@@ -168,9 +168,12 @@ export async function load(url: string) {
 	}
 
 	for (const strut of struts) {
+		const idA = idMap.get(strut.connection.a)
+		const idB = idMap.get(strut.connection.a)
+		if (idA === undefined || idB === undefined) continue
 		connect(
-			idMap.get(strut.connection.a)!,
-			idMap.get(strut.connection.b)!,
+			idA,
+			idB,
 			strut.length,
 			strut.dampening,
 			strut.stiffness,

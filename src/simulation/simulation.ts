@@ -1,14 +1,15 @@
 import type { Node, Strut } from "./types";
-import { GET, simSpring, simStruts } from "./utils.js";
+import { simSpring, simStruts } from "./utils.js";
 import { Vector2D } from "../lib/math/vector2d.js";
 import { mouseAttached } from "./api.js";
 import * as TriAl from "./triangle-alignment.js";
+import { get } from "../lib/dom/util.js"
 
 
 export type DrawFnc = (ctx:CanvasRenderingContext2D)=>void
 
 
-export const canvas = GET<HTMLCanvasElement>("canvas")
+export const canvas = get<HTMLCanvasElement>("canvas")
 const ctx = canvas.getContext("2d")
 if (!ctx)throw new Error("error");
 

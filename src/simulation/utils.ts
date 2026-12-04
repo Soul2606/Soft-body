@@ -2,14 +2,6 @@ import { Vector2D } from "../lib/math/vector2d.js";
 import { Line } from "../lib/math/line.js";
 import type { Strut } from "./types.js";
 
-export function GET<T extends HTMLElement = HTMLElement>(id:string) {
-	const el = document.getElementById(id)
-	if (!el) throw new Error("Element does not exist");
-	return el as T
-}
-
-
-
 
 
 export function distanceToLine(
