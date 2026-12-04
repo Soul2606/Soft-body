@@ -1,8 +1,7 @@
 import { Vector2D } from "../lib/math/vector2d.js";
-import type * as Ser from "./serialized-types.js";
 import * as sim from "./simulation.js";
 import { type DrawFnc, drawQueue, nodes, struts } from "./simulation.js";
-import type { Spring, Node } from "./types.js";
+import type { Strut, Node, SaveFormat } from "./types.js";
 import * as TriAl from "./triangle-alignment.js";
 
 
@@ -25,7 +24,7 @@ export function makeNode(position:Vector2D, velocity:Vector2D = Vector2D.n(0,0))
 		locked:false,
 	}
 	nodes.set(id, node)
-	return { id, node }
+	return { id, node:structuredClone(node) }
 }
 
 
@@ -37,7 +36,7 @@ export function connect(idA: number, idB: number, length?: number, dampening = 2
 	if (!nodeA || !nodeB) return false;
 	const len = length === undefined ? Vector2D.distanceTo(nodeA.pos, nodeB.pos) : length;
 
-	const spring: Spring = {
+	const spring: Strut = {
 		connection: { a: idA, b: idB },
 		dampening,
 		stiffness,
@@ -85,22 +84,16 @@ export function deleteStrut(idA:number, idB:number) {
 
 export function getNodes() {
 	return new Map<number, Node>(
-		nodes
-		.entries()
-		.toArray()
-		.map<[number, Node]>(([key, val]) => ([
-			key,
-			{
-				locked:val.locked,
-				pos:Vector2D.from(val.pos),
-				vel:Vector2D.from(val.vel)
-			} satisfies Node
-		]))
+		structuredClone(
+			nodes
+			.entries()
+			.toArray()
+		)
 	)
 }
 
 export function getStruts() {
-	return new Set<Spring>(structuredClone(struts.values().toArray()))
+	return new Set<Strut>(struts.values().toArray())
 }
 
 
@@ -134,14 +127,13 @@ export function connectedStruts(nodeId: number) {
 	const node = nodes.get(nodeId);
 	if (!node) return [];
 
-	return structuredClone(
-		struts
-		.values()
-		.toArray()
-		.filter(spr => 
-			spr.connection.a === nodeId || spr.connection.b === nodeId
-		)
+	return struts
+	.values()
+	.toArray()
+	.filter(spr => 
+		spr.connection.a === nodeId || spr.connection.b === nodeId
 	)
+	
 }
 
 
@@ -162,26 +154,26 @@ export function connectedTo(nodeId:number) {
 
 
 export async function load(url: string) {
-	const json: { nodes: Ser.Node[]; struts: Spring[]; } = await (await fetch(url)).json();
+	const json: SaveFormat = await (await fetch(url)).json();
 	const nodes = json.nodes
 	const struts = json.struts
 	const idMap = new Map<number, number>()
 
-	for (const node of nodes) {
+	for (const [nodeId, node] of Object.entries(nodes)) {
 		const {id} = makeNode(
 			Vector2D.n(node.pos.x, node.pos.y),
 			Vector2D.n(node.vel.x, node.vel.y)
 		)
-		idMap.set(node.id, id)
+		idMap.set(Number(nodeId), id)
 	}
 
-	for (const spring of struts) {
+	for (const strut of struts) {
 		connect(
-			idMap.get(spring.connection.a)!,
-			idMap.get(spring.connection.b)!,
-			spring.length,
-			spring.dampening,
-			spring.stiffness,
+			idMap.get(strut.connection.a)!,
+			idMap.get(strut.connection.b)!,
+			strut.length,
+			strut.dampening,
+			strut.stiffness,
 		)
 	}
 }
@@ -189,15 +181,10 @@ export async function load(url: string) {
 
 
 
-export function toSave(): { nodes: Ser.Node[]; struts: Spring[]; } {
+export function toSave(): SaveFormat {
 	return {
-		nodes: nodes.entries().toArray().map(([id, node]) => ({
-			id,
-			pos: { x: node.pos.x, y: node.pos.y },
-			vel: { x: node.vel.x, y: node.vel.y },
-			locked: node.locked,
-		} satisfies Ser.Node)),
-		struts: struts.values().toArray().map(s => structuredClone(s))
+		nodes: structuredClone(Object.fromEntries(nodes.entries().toArray())),
+		struts: structuredClone(struts.values().toArray())
 	};
 }
 

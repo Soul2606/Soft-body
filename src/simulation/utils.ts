@@ -1,5 +1,6 @@
 import { Vector2D } from "../lib/math/vector2d.js";
-import type { Connection, Node, Spring } from "./types.js";
+import { Line } from "../lib/math/line.js";
+import type { Strut } from "./types.js";
 
 export function GET<T extends HTMLElement = HTMLElement>(id:string) {
 	const el = document.getElementById(id)
@@ -13,9 +14,9 @@ export function GET<T extends HTMLElement = HTMLElement>(id:string) {
 
 export function distanceToLine(
 	pos: Vector2D,
-	line: { pos1: Vector2D; pos2: Vector2D }
+	line: Line
 ) {
-	const { pos1, pos2 } = line
+	const { a:pos1, b:pos2 } = line
 	const a = pos1.y - pos2.y
 	const b = pos2.x - pos1.x
 	const c = pos1.x * pos2.y - pos2.x * pos1.y
@@ -85,7 +86,7 @@ export function simSpring(
 
 export function simStruts(
 	nodes: Map<number, { pos: Vector2D; vel: Vector2D; }>,
-	springs: Spring[],
+	springs: Strut[],
 	dt: number) {
 	const forces = new Map<number, Vector2D>();
 

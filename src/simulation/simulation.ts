@@ -1,4 +1,4 @@
-import type { Node, Spring } from "./types";
+import type { Node, Strut } from "./types";
 import { GET, simSpring, simStruts } from "./utils.js";
 import { Vector2D } from "../lib/math/vector2d.js";
 import { mouseAttached } from "./api.js";
@@ -15,7 +15,7 @@ if (!ctx)throw new Error("error");
 
 
 export const nodes = new Map<number, Node>()
-export const struts = new Set<Spring>()
+export const struts = new Set<Strut>()
 export const cameraPos = Vector2D.n(0,0)
 
 const mousePos:Vector2D = Vector2D.n(0,0)
@@ -100,7 +100,7 @@ tick()
 
 function simulatePhysics(
 	nodes: Map<number, Node>,
-	springs:Spring[],
+	springs:Strut[],
 	dt:number,
 	options:{
 		gravity:number

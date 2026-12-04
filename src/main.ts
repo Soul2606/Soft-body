@@ -1,6 +1,6 @@
+import { Line } from "./lib/math/line.js";
 import { Vector2D } from "./lib/math/vector2d.js";
 import * as Sim from "./simulation/api.js"
-import * as TriAl from "./simulation/triangle-alignment.js";
 import type { Node } from "./simulation/types.js"
 import { distanceToLine, GET as get } from "./simulation/utils.js"
 
@@ -187,10 +187,10 @@ function closestSpring(maxDistance = Infinity) {
 		if (!nodeA || !nodeB) return null
 		return {
 			spring:   val,
-			dist: distanceToLine(mPos, {
-				pos1: nodeA.pos,
-				pos2: nodeB.pos
-			}),
+			dist: distanceToLine(mPos, Line.n(
+				nodeA.pos,
+				nodeB.pos
+			)),
 		}
 	}).filter(val =>
 		val !== null
@@ -224,5 +224,7 @@ get("save").addEventListener("click", () => {
 
 
 get("load").addEventListener("click", () => {
-	Sim.load("/saves/orb.json")
+	let path = prompt("enter file path")
+	if (path === null) path = ""
+	Sim.load(path)
 })
