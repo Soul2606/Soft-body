@@ -22,9 +22,10 @@ export function makeNode(position:Vector2D, velocity:Vector2D = Vector2D.n(0,0))
 		pos:Vector2D.from(position),
 		vel:Vector2D.from(velocity),
 		locked:false,
+		tags:[],
 	}
 	nodes.set(id, node)
-	return { id, node:structuredClone(node) }
+	return { id, node }
 }
 
 
@@ -36,11 +37,12 @@ export function connect(idA: number, idB: number, length?: number, dampening = 2
 	if (!nodeA || !nodeB) return false;
 	const len = length === undefined ? Vector2D.distanceTo(nodeA.pos, nodeB.pos) : length;
 
-	const spring: Strut = {
+	const strut: Strut = {
 		connection: { a: idA, b: idB },
 		dampening,
 		stiffness,
 		length: len,
+		tags:[],
 	};
 
 	const commons = connectedTo(idA).filter(id =>
@@ -51,9 +53,9 @@ export function connect(idA: number, idB: number, length?: number, dampening = 2
 		TriAl.add(idA, idB, common, nodes)
 	}
 	
-	struts.add(spring);
+	struts.add(strut);
 
-	return structuredClone(spring);
+	return strut;
 }
 
 
@@ -84,11 +86,9 @@ export function deleteStrut(idA:number, idB:number) {
 
 export function getNodes() {
 	return new Map<number, Node>(
-		structuredClone(
-			nodes
-			.entries()
-			.toArray()
-		)
+		nodes
+		.entries()
+		.toArray()
 	)
 }
 

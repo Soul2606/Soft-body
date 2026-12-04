@@ -5,14 +5,16 @@ export type Node = {
 	pos:   Vector2D;
 	vel:   Vector2D;
 	locked:boolean;
+	tags:string[]
 };
 
 
 export type Strut = {
+	readonly connection: { readonly a: number; readonly b: number; };
 	length: number;
 	stiffness: number;
 	dampening: number;
-	readonly connection: { readonly a: number; readonly b: number; };
+	tags:string[]
 };
 
 

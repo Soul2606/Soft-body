@@ -121,6 +121,11 @@ function simulatePhysics(
 	}
 
 	for (const node of nodes.values()) {
+		if (node.locked) {
+			node.vel.x = 0
+			node.vel.y = 0
+			continue
+		}
 		node.vel.y += options.gravity * dt;
 		Vector2D.scale(node.vel, 1 - options.drag * dt)
 

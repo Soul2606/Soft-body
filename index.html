@@ -16,7 +16,7 @@
 			<button id="delete">Delete</button>
 			<button id="connect">Connect</button>
 			<button id="drag">Drag</button>
-			<button id="move">Move</button>
+			<button id="reshape">Reshape</button>
 			<button id="save">Save</button>
 			<button id="load">Load</button>
 		</section>
@@ -24,13 +24,23 @@
 		<section>
 			<p id="mouse-pos"></p>
 			<p id="node-id"></p>
-			<p id="node-lock"></p>
+			<div id="node-lock" style="display: none;">
+				<label>Locked</label>
+				<input type="checkbox" id="node-lock-input"></input>
+			</div>
 			<p id="node-tags"></p>
-			<p id="strut-length"></p>
+			<div id="strut-length" style="display: none;">
+				<label>Length</label>
+				<input type="number" id="strut-length-input"></input>
+			</div>
 			<p id="strut-stiffness"></p>
 			<p id="strut-dampening"></p>
 			<p id="strut-connection"></p>
 			<p id="strut-tags"></p>
+			<div id="tags" style="display: none;">
+				<label>Tags</label>
+				<input type="text" id="tags-input">
+			</div>
 		</section>
 	</main>
 </body>

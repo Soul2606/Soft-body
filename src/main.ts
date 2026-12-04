@@ -31,7 +31,7 @@ const infoList = {
 }
 
 
-var mouseState:"make"|"drag"|"connect"|"delete"|"pan"|"select"|"move" = "make"
+var mouseState:"make"|"drag"|"connect"|"delete"|"pan"|"select"|"reshape" = "make"
 var interacting:number|undefined
 
 
@@ -62,8 +62,8 @@ get("connect").addEventListener("click", () => {
 	interacting = undefined
 })
 
-get("move").addEventListener("click", () => {
-	mouseState = "move"
+get("reshape").addEventListener("click", () => {
+	mouseState = "reshape"
 	interacting = undefined
 })
 
@@ -134,7 +134,7 @@ Sim.canvas.addEventListener("click", e => {
 	}
 
 
-	if (mouseState === "move") {
+	if (mouseState === "reshape") {
 		const closest = Sim.closestNode(10)
 		if (!closest) return
 
@@ -155,7 +155,7 @@ Sim.canvas.addEventListener("mousemove", e => {
 
 	if (mouseState === "select" && !infoList.freeze) infoList.update(e)
 
-	if (mouseState === "move" && interacting) Sim.moveTo(Sim.mousePosition, interacting)
+	if (mouseState === "reshape" && interacting) Sim.moveTo(Sim.mousePosition, interacting)
 })
 
 
@@ -249,34 +249,76 @@ get("load").addEventListener("click", () => {
 
 
 
+
+const inputs = {
+	target:null as null|Node|Strut,
+	nodeId:get("node-id"),
+	nodeLock:{
+		wrap:get("node-lock"),
+		inp:get<HTMLInputElement>("node-lock-input"),
+	},
+	strutLength:{
+		wrap:get("strut-length"),
+		inp:get<HTMLInputElement>("strut-length-input"),
+	},
+	strutStiffness:get("strut-stiffness"),
+	strutDampening:get("strut-dampening"),
+	strutConnection:get("strut-connection"),
+	tags:{
+		wrap:get("tags"),
+		inp:get<HTMLInputElement>("tags-input")
+	}
+}
+
+inputs.nodeLock.inp.addEventListener("input", () => {
+	if (inputs.target === null) return
+	if ("locked" in inputs.target) inputs.target.locked = inputs.nodeLock.inp.checked
+})
+
+inputs.strutLength.inp.addEventListener("input", () => {
+	if (inputs.target === null) return
+	if ("length" in inputs.target) inputs.target.length = Number(inputs.strutLength.inp.value)
+})
+
+inputs.tags.inp.addEventListener("input", () => {
+	if (inputs.target === null) return
+	inputs.target.tags = inputs.tags.inp.value.replaceAll(" ", "").split(",")
+})
+
 function createNodeInfoButton(node:Node, id:number):HTMLButtonElement {
 	const btn = create("button")
 	btn.textContent = id.toString()
 	btn.addEventListener("click", e => {
 		e.stopPropagation()
-		get("node-id").textContent = id.toString()
-		get("node-lock").textContent = `locked:${node.locked}`
-		get("strut-length").textContent = ""
-		get("strut-stiffness").textContent = ""
-		get("strut-dampening").textContent = ""
-		get("strut-connection").textContent = ""
+		inputs.target = node
+		inputs.nodeId.textContent = id.toString()
+		inputs.nodeLock.wrap.style.display = ""
+		inputs.nodeLock.inp.checked = node.locked
+		inputs.strutLength.wrap.style.display = "none"
+		inputs.strutStiffness.textContent = ""
+		inputs.strutDampening.textContent = ""
+		inputs.strutConnection.textContent = ""
+		inputs.tags.wrap.style.display = ""
+		inputs.tags.inp.value = node.tags.join(",")
 	})
 	return btn
 }
-
-
 
 function createStrutInfoButton(strut:Strut):HTMLButtonElement {
 	const btn = create("button")
 	btn.textContent = strut.connection.a + "|" + strut.connection.b
 	btn.addEventListener("click", e => {
 		e.stopPropagation()
-		get("node-id").textContent = ""
-		get("node-lock").textContent = ""
-		get("strut-length").textContent = strut.length.toString()
-		get("strut-stiffness").textContent = strut.stiffness.toString()
-		get("strut-dampening").textContent = strut.dampening.toString()
-		get("strut-connection").textContent = strut.connection.a + "|" + strut.connection.b
+		inputs.target = strut
+		inputs.nodeId.textContent = ""
+		inputs.nodeLock.wrap.style.display = "none"
+		inputs.strutLength.wrap.style.display = ""
+		inputs.strutLength.inp.value = strut.length.toString()
+		inputs.strutStiffness.textContent = strut.stiffness.toString()
+		inputs.strutDampening.textContent = strut.dampening.toString()
+		inputs.strutConnection.textContent = strut.connection.a + "|" + strut.connection.b
+		inputs.tags.wrap.style.display = ""
+		inputs.tags.inp.value = strut.tags.join(",")
 	})
 	return btn
 }
