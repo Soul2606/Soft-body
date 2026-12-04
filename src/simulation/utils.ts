@@ -1,19 +1,5 @@
 import { Vector2D } from "../lib/math/vector2d.js";
-import { Line } from "../lib/math/line.js";
 import type { Strut } from "./types.js";
-
-
-
-export function distanceToLine(
-	pos: Vector2D,
-	line: Line
-) {
-	const { a:pos1, b:pos2 } = line
-	const a = pos1.y - pos2.y
-	const b = pos2.x - pos1.x
-	const c = pos1.x * pos2.y - pos2.x * pos1.y
-	return Math.abs(a * pos.x + b * pos.y + c) / Math.sqrt(a * a + b * b)
-}
 
 
 

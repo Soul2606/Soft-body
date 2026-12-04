@@ -1,12 +1,35 @@
 import { Line } from "./lib/math/line.js";
 import { Vector2D } from "./lib/math/vector2d.js";
 import * as Sim from "./simulation/api.js"
-import type { Node } from "./simulation/types.js"
-import { distanceToLine } from "./simulation/utils.js"
-import { get } from "./lib/dom/util.js";
+import type { Node, Strut } from "./simulation/types.js"
+import { create, get, removeAllChildren } from "./lib/dom/util.js";
 
 
-const infoList = get<HTMLUListElement>("info")
+const infoList = {
+	el:get<HTMLUListElement>("info"),
+	freeze:false,
+	update: (e:MouseEvent) => {
+		const rect = infoList.el.getBoundingClientRect()
+		const mPos = Sim.mousePosition
+		infoList.el.style.left = e.x + 10 + "px"
+		infoList.el.style.top = Math.min(e.y + 10, window.innerHeight - rect.height - 50) + "px"
+		removeAllChildren(infoList.el)
+		for (const [id, node] of Sim.getNodes()) {
+			if (Vector2D.distanceTo(node.pos, mPos) > 10) continue
+			infoList.el.append(createNodeInfoButton(node, id))
+		}
+
+		for (const strut of Sim.getStruts()) {
+			const a = Sim.getNodes().get(strut.connection.a)
+			const b = Sim.getNodes().get(strut.connection.b)
+			if (a === undefined || b === undefined) continue
+			if (Line.distanceTo(Line.n(a.pos, b.pos), mPos) < 10) {
+				infoList.el.append(createStrutInfoButton(strut))
+			}
+		}
+	},
+}
+
 
 var mouseState:"make"|"drag"|"connect"|"delete"|"pan"|"select"|"move" = "make"
 var interacting:number|undefined
@@ -16,6 +39,7 @@ var interacting:number|undefined
 get("select").addEventListener("click", () => {
 	mouseState = "select"
 	interacting = undefined
+	infoList.freeze = false
 })
 
 get("add").addEventListener("click", () => {
@@ -116,6 +140,11 @@ Sim.canvas.addEventListener("click", e => {
 
 		interacting = closest[0]
 	}
+
+	if (mouseState === "select") {
+		infoList.freeze = !infoList.freeze
+		if (!infoList.freeze) infoList.update(e)
+	}
 })
 
 
@@ -123,28 +152,10 @@ Sim.canvas.addEventListener("click", e => {
 const mousePos = get("mouse-pos")
 Sim.canvas.addEventListener("mousemove", e => {
 	mousePos.textContent = `${Sim.mousePosition.x}, ${Sim.mousePosition.y}`
-	if (mouseState === "select") {
-		const mPos = Sim.mousePosition
-		infoList.innerHTML = ""
-		for (const [id, node] of Sim.getNodes()) {
-			if (Vector2D.distanceTo(node.pos, mPos) > 10) continue
-			infoList.innerHTML += `<li>${id}</li>`
-		}
 
-		for (const strut of Sim.getStruts()) {
-			const a = Sim.getNodes().get(strut.connection.a)
-			const b = Sim.getNodes().get(strut.connection.b)
-			if (a === undefined || b === undefined) continue
-			if (distanceToLine(mPos, Line.n(a.pos, b.pos)) < 10) {
-				infoList.innerHTML += `<li>${strut.connection.a}|${strut.connection.b}</li>`
-			}
-		}
-	}
+	if (mouseState === "select" && !infoList.freeze) infoList.update(e)
 
-
-	if (mouseState === "move" && interacting) {
-		Sim.moveTo(Sim.mousePosition, interacting)
-	}
+	if (mouseState === "move" && interacting) Sim.moveTo(Sim.mousePosition, interacting)
 })
 
 
@@ -197,10 +208,7 @@ function closestSpring(maxDistance = Infinity) {
 		if (!nodeA || !nodeB) return null
 		return {
 			spring:   val,
-			dist: distanceToLine(mPos, Line.n(
-				nodeA.pos,
-				nodeB.pos
-			)),
+			dist: Line.distanceTo(Line.n(nodeA.pos, nodeB.pos), mPos),
 		}
 	}).filter(val =>
 		val !== null
@@ -238,3 +246,37 @@ get("load").addEventListener("click", () => {
 	if (path === null) path = ""
 	Sim.load(path)
 })
+
+
+
+function createNodeInfoButton(node:Node, id:number):HTMLButtonElement {
+	const btn = create("button")
+	btn.textContent = id.toString()
+	btn.addEventListener("click", e => {
+		e.stopPropagation()
+		get("node-id").textContent = id.toString()
+		get("node-lock").textContent = `locked:${node.locked}`
+		get("strut-length").textContent = ""
+		get("strut-stiffness").textContent = ""
+		get("strut-dampening").textContent = ""
+		get("strut-connection").textContent = ""
+	})
+	return btn
+}
+
+
+
+function createStrutInfoButton(strut:Strut):HTMLButtonElement {
+	const btn = create("button")
+	btn.textContent = strut.connection.a + "|" + strut.connection.b
+	btn.addEventListener("click", e => {
+		e.stopPropagation()
+		get("node-id").textContent = ""
+		get("node-lock").textContent = ""
+		get("strut-length").textContent = strut.length.toString()
+		get("strut-stiffness").textContent = strut.stiffness.toString()
+		get("strut-dampening").textContent = strut.dampening.toString()
+		get("strut-connection").textContent = strut.connection.a + "|" + strut.connection.b
+	})
+	return btn
+}

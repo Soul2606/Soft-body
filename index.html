@@ -8,6 +8,7 @@
 	<script type="module" src="dist/main.js" defer></script>
 </head>
 <body>
+	<div id="info"></div>
 	<main>
 		<section class="side-menu">
 			<button id="select">Select</button>
@@ -19,10 +20,17 @@
 			<button id="save">Save</button>
 			<button id="load">Load</button>
 		</section>
-		<canvas id="canvas" width="1200" height="700" style="border: solid black 1px;"></canvas>
+		<canvas id="canvas" width="1000" height="700" style="border: solid black 1px;"></canvas>
 		<section>
 			<p id="mouse-pos"></p>
-			<ul id="info"></ul>
+			<p id="node-id"></p>
+			<p id="node-lock"></p>
+			<p id="node-tags"></p>
+			<p id="strut-length"></p>
+			<p id="strut-stiffness"></p>
+			<p id="strut-dampening"></p>
+			<p id="strut-connection"></p>
+			<p id="strut-tags"></p>
 		</section>
 	</main>
 </body>

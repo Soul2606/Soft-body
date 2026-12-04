@@ -1,5 +1,10 @@
 #info{
-	background-color: rgba(134, 134, 134, 0.479);
+	background-color: rgba(134, 134, 134, 0.952);
+	position: fixed;
+	display: flex;
+	flex-direction: column;
+	max-height: 90vh;
+	overflow-y: auto;
 }
 
 main{

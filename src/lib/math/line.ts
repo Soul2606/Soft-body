@@ -13,6 +13,7 @@ export const Line = {
 	toVec,
 	traceOnPoint,
 	orient,
+	distanceTo,
 }
 
 function n(a:Vector2D, b:Vector2D):Line {
@@ -64,3 +65,24 @@ function traceOnPoint(l:Line, p:Vector2D) {
 function orient(l:Line, p:Vector2D) {
 	return Vector2D.orient(p, l.a, l.b)
 }
+
+function distanceTo(l:Line, p:Vector2D):number {
+	const a = l.a
+	const b = l.b
+
+	const dx = b.x - a.x;
+	const dy = b.y - a.y;
+	const lenSq = dx * dx + dy * dy;
+
+	if (lenSq === 0) {
+		return Math.hypot(p.x - a.x, p.y - a.y);
+	}
+
+	const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq));
+	const projX = a.x + t * dx;
+	const projY = a.y + t * dy;
+
+	return Math.hypot(p.x - projX, p.y - projY);
+}
+
+
