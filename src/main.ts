@@ -70,9 +70,7 @@ get("reshape").addEventListener("click", () => {
 
 
 
-window.addEventListener("keydown", e => {
-	console.log("keydown", e.code);
-	
+window.addEventListener("keydown", e => {	
 	switch (e.code) {
 		case "Escape":
 			console.log("escape");
@@ -244,7 +242,8 @@ get("save").addEventListener("click", () => {
 get("load").addEventListener("click", () => {
 	let path = prompt("enter file path")
 	if (path === null) path = ""
-	Sim.load(path)
+	Sim.load("/saves/" + path)
+	interacting = undefined
 })
 
 
