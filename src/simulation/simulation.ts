@@ -1,5 +1,5 @@
 import type { Node, Strut } from "./types";
-import { simSpring, simStruts } from "./utils.js";
+import { simStrut, simStruts } from "./utils.js";
 import { Vector2D } from "../lib/math/vector2d.js";
 import { mouseAttached } from "./api.js";
 import * as TriAl from "./triangle-alignment.js";
@@ -101,7 +101,7 @@ tick()
 
 function simulatePhysics(
 	nodes: Map<number, Node>,
-	springs:Strut[],
+	struts:Strut[],
 	dt:number,
 	options:{
 		gravity:number
@@ -109,7 +109,7 @@ function simulatePhysics(
 		drag:number
 	}
 ) {
-	simStruts(nodes, springs, dt);
+	simStruts(nodes, struts, dt);
 
 	if (mouseAttached) {
 		const node = nodes.get(mouseAttached)
@@ -117,7 +117,7 @@ function simulatePhysics(
 
 		const mockNode = {pos: Vector2D.from(mousePosition), vel: Vector2D.n(0,0)}
 
-		simSpring(node, mockNode, 0, 100, 1, dt)
+		simStrut(node, mockNode, 0, 100, 1, dt)
 	}
 
 	for (const node of nodes.values()) {

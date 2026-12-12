@@ -108,9 +108,9 @@ Sim.canvas.addEventListener("click", e => {
 		const node = Sim.closestNode(10)
 
 		if (node === undefined) {
-			const spring = closestSpring(10)
-			if (spring === undefined) return
-			Sim.deleteStrut(spring.connection.a, spring.connection.b)
+			const strut = closestStrut(10)
+			if (strut === undefined) return
+			Sim.deleteStrut(strut.connection.a, strut.connection.b)
 			return
 		}
 
@@ -197,15 +197,15 @@ function validConnections() {
 
 
 
-function closestSpring(maxDistance = Infinity) {
+function closestStrut(maxDistance = Infinity) {
 	let spr = Sim.getStruts().values().toArray()
 	const mPos = Sim.mousePosition
-	const springs = spr.map(val => {
+	const struts = spr.map(val => {
 		const nodeA = Sim.getNodes().get(val.connection.a)
 		const nodeB = Sim.getNodes().get(val.connection.b)
 		if (!nodeA || !nodeB) return null
 		return {
-			spring:   val,
+			strut:   val,
 			dist: Line.distanceTo(Line.n(nodeA.pos, nodeB.pos), mPos),
 		}
 	}).filter(val =>
@@ -214,18 +214,18 @@ function closestSpring(maxDistance = Infinity) {
 		val.dist < maxDistance
 	)
 
-	if (springs.length === 0) return
+	if (struts.length === 0) return
 
 	let distance = Infinity
-	let spring
-	for (const val of springs) {
+	let strut
+	for (const val of struts) {
 		if (distance > val.dist) {
 			distance = val.dist
-			spring = val.spring
+			strut = val.strut
 		}
 	}
 
-	return spring
+	return strut
 }
 
 

@@ -23,7 +23,7 @@ export function area(points: Vector2D[]): number {
 
 
 
-export function simSpring(
+export function simStrut(
 	b: { pos: Vector2D; vel: Vector2D; },
 	a: { pos: Vector2D; vel: Vector2D; },
 	length: number,
@@ -52,7 +52,7 @@ export function simSpring(
 	b.vel.x -= fx * dt;
 	b.vel.y -= fy * dt;
 
-	// damping (per spring is a nice touch btw)
+	// damping (per strut is a nice touch btw)
 	a.vel.x *= (1 - damp * dt);
 	a.vel.y *= (1 - damp * dt);
 	b.vel.x *= (1 - damp * dt);
@@ -64,7 +64,7 @@ export function simSpring(
 
 export function simStruts(
 	nodes: Map<number, { pos: Vector2D; vel: Vector2D; }>,
-	springs: Strut[],
+	struts: Strut[],
 	dt: number) {
 	const forces = new Map<number, Vector2D>();
 
@@ -73,13 +73,13 @@ export function simStruts(
 		forces.set(id, Vector2D.n());
 	}
 
-	// spring forces
-	for (const spring of springs) {
-		const a = nodes.get(spring.connection.a);
-		const b = nodes.get(spring.connection.b);
+	// strut forces
+	for (const strut of struts) {
+		const a = nodes.get(strut.connection.a);
+		const b = nodes.get(strut.connection.b);
 		if (!a || !b) continue;
 
-		simSpring(b, a, spring.length, spring.stiffness, spring.dampening, dt);
+		simStrut(b, a, strut.length, strut.stiffness, strut.dampening, dt);
 	}
 
 }

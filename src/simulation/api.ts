@@ -107,12 +107,12 @@ export function moveTo(target: Vector2D, nodeId: number) {
 	if (!connected) return false;
 
 
-	for (const spring of connected) {
-		const isA = spring.connection.a === nodeId;
-		const node = nodes.get(isA ? spring.connection.b : spring.connection.a);
+	for (const strut of connected) {
+		const isA = strut.connection.a === nodeId;
+		const node = nodes.get(isA ? strut.connection.b : strut.connection.a);
 		if (!node) continue;
 		const oldPos = Vector2D.from(node.pos);
-		spring.length = Vector2D.distanceTo(target, oldPos);
+		strut.length = Vector2D.distanceTo(target, oldPos);
 	}
 
 	node.pos = Vector2D.from(target);
@@ -159,17 +159,17 @@ export async function load(url: string) {
 	const struts = json.struts
 	const idMap = new Map<number, number>()
 
-	for (const [nodeId, node] of Object.entries(nodes)) {
-		const {id} = makeNode(
+	for (const [saveId, node] of Object.entries(nodes)) {
+		const trueId = makeNode(
 			Vector2D.n(node.pos.x, node.pos.y),
 			Vector2D.n(node.vel.x, node.vel.y)
-		)
-		idMap.set(Number(nodeId), id)
+		).id
+		idMap.set(Number(saveId), trueId)
 	}
 
 	for (const strut of struts) {
 		const idA = idMap.get(strut.connection.a)
-		const idB = idMap.get(strut.connection.a)
+		const idB = idMap.get(strut.connection.b)
 		if (idA === undefined || idB === undefined) continue
 		connect(
 			idA,
