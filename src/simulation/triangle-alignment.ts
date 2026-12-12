@@ -22,47 +22,59 @@ export function correct(nodes:Map<number, Node>) {
 		const n1 = nodes.get(triangle.b)
 		const n2 = nodes.get(triangle.c)
 		if (!n0 || !n1 || !n2) continue
-		valid.push(triangle)
 		
 		if (
 			isClockwise(n0, n1, n2)
 		) {
+			valid.push(triangle)
 			continue
 		}
-	
-		const l0 = {
-			line:Line.n(n0.pos, n1.pos),
-			node:n2
+
+		const candidates = [
+			{
+				line:Line.n(n0.pos, n1.pos),
+				opp:n2,
+				nodes:{a:n0, b:n1}
+			},
+			{
+				line:Line.n(n1.pos, n2.pos),
+				opp:n0,
+				nodes:{a:n1, b:n2}
+			},
+			{
+				line:Line.n(n2.pos, n0.pos),
+				opp:n1,
+				nodes:{a:n2, b:n0}
+			},
+		]
+
+		const group = candidates.filter(e => !e.opp.locked)
+
+		if (group.length === 0) {
+			console.warn("Incorrect triangle with all locked nodes", triangle);
+			continue
 		}
-		const l1 = {
-			line:Line.n(n1.pos, n2.pos),
-			node:n0
-		}
-		const l2 = {
-			line:Line.n(n2.pos, n0.pos),
-			node:n1
-		}
-	
-		const group = [l0, l1, l2].sort((a,b) => 
+
+		valid.push(triangle)
+
+		group.sort((a,b) => 
 			Line.length(a.line) - Line.length(b.line)
 		)
 
-		const short = group[2]!
-		const opposing = [group[1]!, group[0]!]
+		// {line:Line at edge as line object, opp: the opposing node, nodes: the two nodes making up the line}
+		const long = group.at(-1)!
 	
-		short.node.pos = reflectPoint(
-			short.node.pos,
-			short.line.a,
-			short.line.b
+		long.opp.pos = reflectPoint(
+			long.opp.pos,
+			long.line.a,
+			long.line.b
 		)
 
-		const av = group.reduce((prev, l) => 
-			Vector2D.add(prev, l.node.vel)
-		, Vector2D.n())
-
-		for (const node of group) {
-			Vector2D.scale(Vector2D.add(node.node.vel, av), 1/4)
-		}
+		const average = Vector2D.scale(Vector2D.add(long.opp.vel, Vector2D.add(long.nodes.a.vel, long.nodes.b.vel)), 1/3)
+	
+		long.opp.vel = Vector2D.from(average)
+		long.nodes.a.vel = Vector2D.from(average)
+		long.nodes.b.vel = Vector2D.from(average)
 	}
 
 	triangles = valid
