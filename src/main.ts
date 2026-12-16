@@ -3,6 +3,7 @@ import { Vector2D } from "./lib/math/vector2d.js";
 import * as Sim from "./simulation/api.js"
 import type { Node, Strut } from "./simulation/types.js"
 import { create, get, removeAllChildren } from "./lib/dom/util.js";
+import { downloadJson } from "./lib/data/json/download.js";
 
 
 const infoList = {
@@ -233,6 +234,7 @@ function closestStrut(maxDistance = Infinity) {
 
 get("save").addEventListener("click", () => {
 	console.log(Sim.toSave());
+	downloadJson(Sim.toSave(), "save.json")
 	interacting = undefined
 })
 
@@ -299,6 +301,8 @@ function createNodeInfoButton(node:Node, id:number):HTMLButtonElement {
 		inputs.strutConnection.textContent = ""
 		inputs.tags.wrap.style.display = ""
 		inputs.tags.inp.value = node.tags.join(",")
+		removeAllChildren(infoList.el)
+		infoList.freeze = false
 	})
 	return btn
 }
@@ -318,6 +322,8 @@ function createStrutInfoButton(strut:Strut):HTMLButtonElement {
 		inputs.strutConnection.textContent = strut.connection.a + "|" + strut.connection.b
 		inputs.tags.wrap.style.display = ""
 		inputs.tags.inp.value = strut.tags.join(",")
+		removeAllChildren(infoList.el)
+		infoList.freeze = false
 	})
 	return btn
 }

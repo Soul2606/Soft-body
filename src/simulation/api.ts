@@ -160,10 +160,11 @@ export async function load(url: string) {
 	const idMap = new Map<number, number>()
 
 	for (const [saveId, node] of Object.entries(nodes)) {
-		const trueId = makeNode(
+		const {id:trueId, node:trueNode} = makeNode(
 			Vector2D.n(node.pos.x, node.pos.y),
 			Vector2D.n(node.vel.x, node.vel.y)
-		).id
+		)
+		trueNode.tags = node.tags
 		idMap.set(Number(saveId), trueId)
 	}
 
@@ -171,13 +172,18 @@ export async function load(url: string) {
 		const idA = idMap.get(strut.connection.a)
 		const idB = idMap.get(strut.connection.b)
 		if (idA === undefined || idB === undefined) continue
-		connect(
+		const trueStrut = connect(
 			idA,
 			idB,
 			strut.length,
 			strut.dampening,
 			strut.stiffness,
 		)
+		if (!trueStrut) {
+			console.warn("Failed to load strut", strut);
+			continue
+		}
+		trueStrut.tags = strut.tags
 	}
 }
 
